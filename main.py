@@ -1,101 +1,73 @@
-from datetime import datetime
-from mysql.connector import Error
-from database import (add_record, get_records, update_record,
-                      delete_record, get_summary)
-from analysis import show_summary
+import pandas as pd
+
+FILE = "daily_records.csv"
+COLUMNS = ["Date", "Rating", "StudyHours", "WalkingMinutes", "Notes"]
 
 
-def read_date(prompt="Date (YYYY-MM-DD): "):
-    while True:
-        try:
-            return datetime.strptime(input(prompt).strip(), "%Y-%m-%d").date()
-        except ValueError:
-            print("Use the format YYYY-MM-DD.")
+def load_records():
+    try:
+        return pd.read_csv(FILE)
+    except FileNotFoundError:
+        return pd.DataFrame(columns=COLUMNS)
 
 
-def read_int(prompt, minimum=0, maximum=None):
-    while True:
-        try:
-            value = int(input(prompt))
-            if value < minimum or (maximum is not None and value > maximum):
-                print("Enter a valid value.")
-            else:
-                return value
-        except ValueError:
-            print("Enter a whole number.")
+def add_record():
+    date = input("Date (YYYY-MM-DD): ")
+    rating = int(input("Enter your rating (0-10): "))
+    study = float(input("Study hours: "))
+    walking = int(input("Walking minutes: "))
+    notes = input("Notes: ")
 
-
-def read_hours():
-    while True:
-        try:
-            value = float(input("Study hours (0-24): "))
-            if 0 <= value <= 24:
-                return value
-            print("Enter a value from 0 to 24.")
-        except ValueError:
-            print("Enter a number, such as 3.5.")
-
-
-def collect_values():
-    pain = read_int("Pain rating (0-10): ", 0, 10)
-    hours = read_hours()
-    breaks = read_int("Number of walking breaks: ")
-    minutes = read_int("Total walking minutes: ")
-    notes = input("Optional notes: ").strip()
-    return pain, hours, breaks, minutes, notes
-
-
-def display_records(rows):
-    if not rows:
-        print("No records found.")
+    if rating < 0 or rating > 10 or study < 0 or walking < 0:
+        print("Please enter valid values.")
         return
-    print("\nDATE         PAIN  STUDY HRS  BREAKS  WALK MINS  NOTES")
-    for row in rows:
-        print("{!s:12} {:<5} {:<10} {:<7} {:<10} {}".format(
-            row[0], row[1], row[2], row[3], row[4], row[5] or ""))
+
+    records = load_records()
+    new_record = pd.DataFrame([[date, rating, study, walking, notes]],
+                              columns=COLUMNS)
+    records = pd.concat([records, new_record], ignore_index=True)
+    records.to_csv(FILE, index=False)
+    print("Record saved.")
+
+
+def show_records():
+    records = load_records()
+    if records.empty:
+        print("No records available.")
+    else:
+        print(records)
+
+
+def show_summary():
+    records = load_records()
+    if records.empty:
+        print("No records available.")
+    else:
+        print("Total records:", len(records))
+        print("Average rating:", records["Rating"].mean())
+        print("Total study hours:", records["StudyHours"].sum())
+        print("Total walking minutes:", records["WalkingMinutes"].sum())
 
 
 def main():
     while True:
-        print("\n=== SCIATICA DATA TRACKER ===")
-        print("1. Add daily record")
-        print("2. View records")
-        print("3. Update record")
-        print("4. Delete record")
-        print("5. View summary")
+        print("\nDAILY DATA TRACKER")
+        print("1. Add a record")
+        print("2. View all records")
+        print("3. View summary")
         print("0. Exit")
-        choice = input("Choose: ").strip()
-        try:
-            if choice == "1":
-                day = read_date()
-                add_record((day,) + collect_values())
-                print("Record saved.")
-            elif choice == "2":
-                display_records(get_records())
-            elif choice == "3":
-                day = read_date("Date of record to update (YYYY-MM-DD): ")
-                values = collect_values()
-                if update_record(values + (day,)):
-                    print("Record updated.")
-                else:
-                    print("No record found for that date.")
-            elif choice == "4":
-                day = read_date()
-                if input("Delete this record? (y/n): ").lower() == "y":
-                    print("Record deleted." if delete_record(day)
-                          else "No record found.")
-            elif choice == "5":
-                show_summary(get_summary())
-            elif choice == "0":
-                print("Goodbye.")
-                break
-            else:
-                print("Choose one of the listed options.")
-        except Error as error:
-            print("MySQL error:", error)
-            print("Check MySQL is running and db_config.py is correct.")
-        except Exception as error:
-            print("Something went wrong:", error)
+        choice = input("Enter your choice: ")
+
+        if choice == "1":
+            add_record()
+        elif choice == "2":
+            show_records()
+        elif choice == "3":
+            show_summary()
+        elif choice == "0":
+            break
+        else:
+            print("Invalid choice.")
 
 
 if __name__ == "__main__":
