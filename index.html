@@ -1,144 +1,27 @@
-<!doctype html>
-<html lang="en">
+<html>
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090909">
-<meta name="description" content="A private, browser-based wellbeing tracker with student and adult views, daily activity records and study planning. Records stay on this device.">
-<title>Sciatica & Wellbeing Tracker</title>
-<link rel="stylesheet" href="style.css?v=adult-view-fix-1">
+<title>Daily Wellbeing Data Tracker</title>
 </head>
 <body>
-<div class="site-header"><div class="wrap bar"><a class="brand" href="#">WELLBEING <span>/</span> DAILY TRACKER</a><div class="site-nav" aria-label="Main navigation"><a href="#audience-choice">Choose view</a><a href="#entry">Daily entry</a><a href="#study-planner">Planner</a><a href="#history">History</a><a href="#health-info">Health info</a></div></div></div>
-<div class="main-content wrap">
-<div class="intro"><div><div class="eyebrow">A small daily record</div><h1>Your log, in one place.</h1><p id="introDescription">Choose the view that fits your routine. Both use the same private daily tracker.</p></div><div class="privacy">● Saved only in this browser</div></div>
-<div class="panel section-gap" id="audience-choice">
-<h2>Choose your section</h2><p class="hint">The sections organise the same tools around different daily routines. You can switch at any time; your saved entries are not changed.</p>
-<div class="info-grid">
-<div class="info-card"><div class="small-label">For students</div><h2>Study & daily routine</h2><p>Plan subject-wise sessions, compare planned and actual study time, record walking breaks and keep clinician-advised movement notes.</p><button type="button" class="primary" id="studentView">Student Section</button></div>
-<div class="info-card"><div class="small-label">For adults</div><h2>Daily wellbeing</h2><p>Review daily symptoms and activity, record movement notes, and organise personal care and appointment notes.</p><button type="button" id="adultView">Adult Section</button></div>
-</div><div class="status" id="audienceStatus" role="status" aria-live="polite"></div>
-</div>
-<div class="stats" aria-label="Summary statistics">
-<div class="stat"><span>Days recorded</span><strong id="totalDays">0</strong></div><div class="stat"><span>Average pain rating</span><strong id="avgPain">—</strong></div><div class="stat" id="study-hours-stat"><span>Total study hours</span><strong id="totalStudy">0</strong></div><div class="stat"><span>Total walking minutes</span><strong id="totalWalk">0</strong></div>
-</div>
-<div class="columns">
-<div class="panel" id="entry"><h2 id="formTitle">Add a daily entry</h2><p class="hint">One entry per date. You can edit it later.</p>
-<form id="recordForm">
-<label for="date">Date</label><input id="date" type="date" required>
-<div class="two" id="pain-study-row"><div><label for="pain">Pain rating (0–10)</label><input id="pain" type="number" min="0" max="10" step="1" required><small class="field-hint">Example: 4</small></div><div id="study-hours-field"><label for="study">Study hours (0–24)</label><input id="study" type="number" min="0" max="24" step="0.25" required><small class="field-hint">Example: 5 hours</small></div></div>
-<div class="two"><div><label for="breaks">Walking breaks</label><input id="breaks" type="number" min="0" max="100" step="1" required value="0"></div><div><label for="walking">Walking minutes</label><input id="walking" type="number" min="0" max="1440" step="1" required value="0"></div></div>
-<label for="notes">Optional note</label><textarea id="notes" maxlength="500"></textarea><small class="field-hint">Add anything you want to remember about this day.</small>
-<div class="actions"><button class="primary" type="submit" id="saveButton">Save entry</button><button type="button" id="cancelEdit" hidden>Cancel edit</button></div><div class="status" id="formStatus" role="status" aria-live="polite"></div>
-</form></div>
-<div class="panel" id="history"><h2>Entry history</h2><p class="hint">Search by date or note. Choose Edit to change a saved entry.</p>
-<div class="toolbar"><span class="small-label" id="entryCount">0 ENTRIES</span><input id="search" type="search" aria-label="Search entries"><small class="field-hint">Search by date or note.</small></div>
-<div class="filter-row" aria-label="Filter and sort records">
-<label class="sr-only" for="fromDate">From date</label><input id="fromDate" type="date" aria-label="Filter from date">
-<label class="sr-only" for="toDate">To date</label><input id="toDate" type="date" aria-label="Filter to date">
-<select id="sortRecords" aria-label="Sort records"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="pain-high">Pain: high to low</option><option value="study-high">Study: high to low</option></select>
-<button type="button" id="clearFilters">Clear filters</button></div>
-<div class="table-wrap"><table><thead><tr><th>Date</th><th>Pain</th><th>Study</th><th>Breaks</th><th>Walk min</th><th>Actions</th></tr></thead><tbody id="recordRows"></tbody></table></div><div id="emptyState" class="empty">No entries yet. Add your first daily record.</div>
-<div class="actions"><button type="button" id="exportCsv">Export CSV</button><button type="button" id="importButton">Import CSV</button><input id="importFile" type="file" accept=".csv,text/csv" hidden></div><div class="status" id="fileStatus" role="status" aria-live="polite"></div>
-</div>
-</div>
-
-<div class="panel section-gap" id="study-planner">
-<h2>Study & movement planner</h2>
-<p class="hint">Add subject-wise study sessions and record exercises exactly as advised by your healthcare professional. This planner does not recommend exercises, repetitions or durations.</p>
-<div class="two"><div><label for="plannerDate">Planner date</label><input id="plannerDate" type="date"></div><div><label for="plannerStatusText">Daily record status</label><input id="plannerStatusText" type="text" readonly value="Select a date with a saved daily entry"></div></div>
-<div class="info-grid">
-<div class="info-card" id="study-session-card"><h2>Study session</h2>
-<label for="studySubject">Subject</label><input id="studySubject" maxlength="60"><small class="field-hint">Example: Informatics Practices</small>
-<label for="studyTopic">Chapter / topic</label><input id="studyTopic" maxlength="100"><small class="field-hint">Example: SQL aggregate functions</small>
-<div class="two"><div><label for="plannedMinutes">Planned minutes</label><input id="plannedMinutes" type="number" min="1" max="1440" step="1"></div><div><label for="actualMinutes">Actual minutes</label><input id="actualMinutes" type="number" min="0" max="1440" step="1"></div></div>
-<button type="button" class="primary" id="addStudySession">Add study session</button>
-<div id="studySessionList" class="chart-list"><div class="empty">No sessions recorded for this date.</div></div>
-</div>
-<div class="info-card" id="exercise-card"><h2>Doctor-advised exercise record</h2>
-<label for="exerciseName">Exercise name (as advised)</label><input id="exerciseName" maxlength="100"><small class="field-hint">Enter the name given by your clinician.</small>
-<div class="two"><div><label for="exerciseDuration">Advised duration (minutes)</label><input id="exerciseDuration" type="number" min="0" max="1440" step="1"></div><div><label for="exerciseReps">Advised repetitions</label><input id="exerciseReps" type="number" min="0" max="1000" step="1"><small class="field-hint">Enter a value only if your clinician specified one.</small></div></div>
-<div class="two"><div><label for="exerciseSets">Advised sets</label><input id="exerciseSets" type="number" min="0" max="100" step="1"><small class="field-hint">Enter a value only if your clinician specified one.</small></div><div><label for="exerciseActual">Actual minutes</label><input id="exerciseActual" type="number" min="0" max="1440" step="1" value="0"></div></div>
-<label for="exerciseTiming">Timing / reminder (optional)</label><input id="exerciseTiming" maxlength="80"><small class="field-hint">Example: between study blocks</small>
-<label for="exerciseNotes">Notes (optional)</label><input id="exerciseNotes" maxlength="160"><small class="field-hint">Record only details provided by your clinician.</small>
-<button type="button" class="primary" id="addExercise">Add advised exercise</button>
-<div id="exerciseList" class="chart-list"><div class="empty">No exercises recorded for this date.</div></div>
-</div>
-</div>
-<div class="report-grid" id="plannerSummary"></div>
-<p class="hint">To use this planner, first save a daily entry for the selected date. Study sessions and exercise records are then saved with that date and included in CSV backups.</p>
-<div class="status" id="plannerStatus" role="status" aria-live="polite"></div>
-</div>
-
-<div class="lower" id="insights">
-<div class="panel"><h2>Your recent pain ratings</h2><p class="hint">A simple view of the latest 7 recorded days. It describes entries only.</p><div id="painChart" class="chart-list"><div class="empty">Add entries to see your chart.</div></div></div>
-<div class="panel"><h2>Recent activity</h2><p class="hint">Totals from the latest 7 recorded days.</p><div class="chart-list" id="activitySummary"><div class="empty">Your activity summary will appear here.</div></div></div>
-</div>
-
-<div class="panel section-gap" id="monthly-report">
-<h2>Monthly report</h2><p class="hint">A summary calculated from the entries saved in this browser.</p>
-<div class="filter-row"><label for="reportMonth">Choose month</label><input id="reportMonth" type="month"><button type="button" id="printReport">Print page / save as PDF</button></div>
-<div class="report-grid" id="monthStats" aria-live="polite"></div>
-<p class="hint" id="monthCaption">Choose a month to see its report.</p>
-</div>
-<div class="info-grid" id="health-info">
-<div class="info-card">
-<div class="eyebrow">Learn the basics</div><h2>What is sciatica?</h2>
-<p>Sciatica describes pain or other symptoms that travel along the sciatic nerve pathway, usually from the lower back or buttock down the back of one leg. Only a qualified healthcare professional can assess what is causing someone's symptoms.</p>
-<div class="anatomy-art"><p><strong>Simplified sciatic nerve pathway illustration.</strong> A simple educational outline showing the lower spine, pelvis and a highlighted nerve pathway down one leg. It is schematic, not a diagnostic anatomy image.</p></div>
-<p class="hint">Original simplified educational illustration. It is not to scale and must not be used to locate an injury.</p>
-</div>
-<div class="info-card">
-<div class="eyebrow">Commonly reported symptoms</div><h2>What might people notice?</h2>
-<div class="anatomy-art"><p><strong>Illustration of a possible sciatica pain pathway.</strong> A simplified back view silhouette with one highlighted pathway from the lower back through the buttock and down the back of one leg. Symptoms differ and this is not a diagnostic guide.</p></div>
-<ul><li>Pain travelling from the lower back or buttock down one leg.</li><li>Burning, shooting or electric-like pain in the leg.</li><li>Tingling or a pins-and-needles feeling.</li><li>Numbness or weakness in part of the leg or foot.</li><li>Symptoms that may feel worse with movement, coughing or sneezing.</li></ul>
-<p>Symptoms vary. Similar symptoms can have other causes, so a symptom list cannot confirm sciatica.</p>
-</div>
-</div>
-<div class="info-card section-gap" id="symptom-guide">
-<div class="eyebrow">Educational guide · Not a diagnosis</div><h2>Check what you have noticed</h2>
-<p>This checklist is for organising observations before speaking with a healthcare professional. It does not calculate a score, identify sciatica or rule out another condition. Do not delay medical care to complete it.</p>
-<div class="check-list">
-<label class="check-item"><input type="checkbox" class="pattern-check"> Pain travels from my lower back or buttock down one leg.</label>
-<label class="check-item"><input type="checkbox" class="pattern-check"> I have tingling or pins and needles in a leg or foot.</label>
-<label class="check-item"><input type="checkbox" class="pattern-check"> I have numbness or weakness in a leg or foot.</label>
-<label class="check-item"><input type="checkbox" class="pattern-check"> Coughing, sneezing or movement seems to affect the pain.</label>
-</div>
-<div class="actions"><button type="button" class="primary" id="reviewSymptoms">Review my observations</button><button type="button" id="clearSymptoms">Clear checklist</button></div>
-<div class="status" id="symptomResult" role="status" aria-live="polite"></div>
-</div>
-<div class="alert-panel" id="urgent-help">
-<div class="eyebrow">Important safety information</div><h2>When to get urgent medical help</h2>
-<p><strong>Seek emergency medical care immediately</strong> if you have any of these warning signs, especially if they are new:</p>
-<ul>
-<li>New difficulty starting or controlling urination, inability to pass urine, or loss of bladder or bowel control.</li>
-<li>New numbness around the genitals, inner thighs, buttocks or the area that would touch a saddle.</li>
-<li>Severe or worsening weakness or numbness in both legs, or rapidly worsening leg weakness.</li>
-<li>Back or leg symptoms after a serious accident or injury.</li>
-</ul>
-<p>Do not wait for this website's checklist or a routine appointment. Tell a trusted adult and go to the nearest emergency department or contact your local emergency service. If you are unsure whether a symptom is urgent, get medical advice now.</p>
-<p><strong>Arrange a prompt doctor appointment</strong> for new, persistent, worsening or activity-limiting back or leg symptoms, even if none of the emergency warning signs are present. A clinician can assess the cause.</p>
-</div>
-<div class="info-card section-gap">
-<div class="eyebrow">Reliable reading</div><h2>Health information sources</h2>
-<ul class="medical-links">
-<li><a href="https://www.nhs.uk/conditions/sciatica/" target="_blank" rel="noopener noreferrer">NHS: Sciatica – symptoms and when to get help</a></li>
-<li><a href="https://www.mayoclinic.org/diseases-conditions/sciatica/symptoms-causes/syc-20377435" target="_blank" rel="noopener noreferrer">Mayo Clinic: Sciatica – symptoms and causes</a></li>
-<li><a href="https://www.nhsinform.scot/illnesses-and-conditions/muscle-bone-and-joints/neck-and-back-problems-and-conditions/sciatica/" target="_blank" rel="noopener noreferrer">NHS inform: Sciatica and urgent warning signs</a></li>
-</ul>
-<p class="hint">Health information reviewed for this page on 10 November 2026. It is general education, not personal medical advice.</p>
-</div>
-<div class="info-card section-gap" id="about-app">
-<div class="eyebrow">About this application</div><h2>Built with familiar concepts</h2>
-<p>This tracker is an application of CBSE Class 12 Informatics Practices concepts in its Python and MySQL version.</p>
-<ul><li><strong>Python:</strong> variables, data types, input/output, conditions, loops, functions and exception handling.</li><li><strong>MySQL:</strong> tables, primary keys, INSERT, SELECT, UPDATE, DELETE, WHERE, ORDER BY, COUNT, AVG and SUM.</li><li><strong>Data handling:</strong> recording, validating, searching, sorting and summarising information.</li></ul>
-<p>The browser page uses HTML, CSS and JavaScript for its interface and local browser storage. The browser tracker and Python–MySQL program are separate and do not synchronise.</p>
-</div>
-
-<div class="notice"><strong>Privacy:</strong> Entries are stored in this browser on this device using local storage. They are not sent to a server. Clearing browser data may erase them, so export a CSV backup regularly. CSV files are not encrypted; keep exported files somewhere private. Importing a CSV with an existing date replaces that date's entry.<br><br><strong>Health note:</strong> This is a personal record-keeping and educational tool, not a medical device. The symptom guide cannot diagnose or rule out sciatica. Seek medical assessment for symptoms and emergency care for warning signs.</div>
-</div>
-<div class="site-footer"><div class="wrap">SCIATICA DATA TRACKER · AN APPLICATION OF CBSE CLASS 12 INFORMATICS PRACTICES CONCEPTS · <a href="https://github.com/yashinirwan2014/SciaticaDataTracker">View source on GitHub</a></div></div>
-
-<script src="script.js?v=adult-view-fix-1"></script>
+<center>
+<h1>Daily Wellbeing Data Tracker</h1>
+<p><b>A simple Class 12 Informatics Practices project</b></p>
+</center>
+<hr>
+<h2>About the project</h2>
+<p>This project demonstrates how daily records can be stored in a CSV file and analysed using Python Pandas.</p>
+<p>The program can store a date, a self-entered rating, study hours, walking minutes and an optional note.</p>
+<h2>How it works</h2>
+<ol>
+<li>Run the Python program.</li>
+<li>Choose whether to add a record, view records or see a summary.</li>
+<li>The records are saved in a CSV file.</li>
+<li>Pandas is used to read and analyse the data.</li>
+</ol>
+<h2>Important note</h2>
+<p>This is a data-recording project only. It does not diagnose a medical condition or provide medical advice.</p>
+<p><a href="https://github.com/yashinirwan2014/SciaticaDataTracker">View the source code</a></p>
+<hr>
+<p><i>Made using basic Python, Pandas, CSV file handling and HTML.</i></p>
 </body>
 </html>
