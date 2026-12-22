@@ -1,11 +1,29 @@
 # SciaticaDataTracker
 
-1. SciaticaDataTracker is a personal record keeping project.
-2. It is built using Python and web technologies.
-3. It provides a structured way to record daily observations.
-4. Users can add, view, edit and delete saved entries.
-5. Records can be organised for review over time.
-6. The project focuses on data entry and clear presentation.
-7. It is an educational software project and not a diagnostic tool.
-8. It uses concepts from Class 12 Informatics Practices.
-9. The repository includes the application source and setup notes.
+This is a simple daily data-recording project made for Class 12 Informatics Practices.
+
+The Python program uses Pandas and a CSV file.
+
+It can:
+
+1. Add a daily record.
+2. Display all saved records.
+3. Calculate a few simple totals and averages.
+
+The project demonstrates DataFrames, CSV import and export, functions, conditions and loops.
+
+Run the program with:
+
+```
+python main.py
+```
+
+Install Pandas if required:
+
+```
+pip install pandas
+```
+
+The website is a static HTML explanation of the project. It contains no JavaScript.
+
+This project only records information entered by the user. It is not a medical or diagnostic tool.
